@@ -32,7 +32,7 @@ Example response:
 {
   "status": "ok",
   "service": "Ford Triplog OCR",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "engine": "rapidocr",
   "max_file_mb": 20,
   "pdf_first_page_only": true
@@ -64,7 +64,7 @@ Example response:
 {
   "success": true,
   "engine": "rapidocr",
-  "service_version": "0.1.1",
+  "service_version": "0.1.2",
   "filename": "receipt.pdf",
   "media_type": "application/pdf",
   "source_page": 1,

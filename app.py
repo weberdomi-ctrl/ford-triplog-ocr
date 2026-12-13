@@ -14,7 +14,7 @@ from PIL import Image
 from rapidocr import RapidOCR
 
 APP_NAME = "Ford Triplog OCR"
-APP_VERSION = "0.1.1"
+APP_VERSION = "0.1.2"
 
 API_KEY = os.getenv("OCR_API_KEY", "").strip()
 MAX_FILE_MB = int(os.getenv("OCR_MAX_FILE_MB", "20"))
@@ -44,7 +44,26 @@ app = FastAPI(
 
 LOGGER.info("Initialising RapidOCR engine")
 ocr_engine = RapidOCR()
-LOGGER.info("RapidOCR engine ready")
+
+
+def _warm_up_engine() -> None:
+    # RapidOCR >= 3.10 loads its models lazily on first use. Run one small
+    # dummy image at startup so the first real request is not slowed down
+    # and missing models show up in the log right away.
+    started = time.perf_counter()
+    try:
+        ocr_engine(np.full((64, 256, 3), 255, dtype=np.uint8))
+    except Exception:  # noqa: BLE001 - warm-up must never stop the service
+        LOGGER.exception("RapidOCR warm-up failed; models load on first request")
+        return
+    LOGGER.info(
+        "RapidOCR engine ready (warm-up %.0f ms)",
+        (time.perf_counter() - started) * 1000,
+    )
+
+
+if os.getenv("OCR_SKIP_WARMUP", "").strip().lower() not in {"1", "true", "yes"}:
+    _warm_up_engine()
 
 
 def _check_api_key(x_api_key: str | None) -> None:
